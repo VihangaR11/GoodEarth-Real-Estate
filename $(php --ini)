@@ -1,0 +1,4 @@
+file_uploads = On
+upload_tmp_dir = "D:/My projects/GoodEarth/tmp"
+upload_max_filesize = 8M
+post_max_size = 32M

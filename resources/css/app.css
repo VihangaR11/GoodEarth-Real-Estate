@@ -1,0 +1,167 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+/* ==========================================
+   GoodEarth - Homepage Enhancements
+   ========================================== */
+
+.ge-hero {
+    background: linear-gradient(
+        130deg,
+        #143e31 0%,
+        #205a43 65%,
+        #2d7253 100%
+    );
+    min-height: 420px;
+}
+
+.ge-hero-eyebrow {
+    color: #efd19a;
+    letter-spacing: 0.12em;
+}
+
+.ge-gold {
+    color: #efd19a;
+}
+
+.ge-hero-description {
+    color: #e3eee7;
+    font-size: 1.08rem;
+    max-width: 540px;
+    line-height: 1.75;
+}
+
+.ge-search-box {
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 16px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+}
+
+.ge-search-box .form-control {
+    min-height: 48px;
+}
+
+.ge-hero-art {
+    min-height: 440px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+        radial-gradient(
+            circle at 30% 30%,
+            rgba(238,204,149,0.22),
+            transparent 48%
+        ),
+        linear-gradient(
+            155deg,
+            rgba(255,255,255,0.13),
+            rgba(0,0,0,0.08)
+        );
+}
+
+.ge-hero-art-content {
+    text-align: center;
+    color: white;
+}
+
+.ge-art-symbol {
+    width: 180px;
+    height: 180px;
+    border: 2px solid rgba(239,209,154,0.8);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    font-weight: 800;
+    color: #efd19a;
+    margin: 0 auto 24px;
+}
+
+.ge-art-caption {
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    line-height: 1.8;
+}
+
+.ge-category-card {
+    padding: 26px;
+    border-radius: 16px;
+    background: #ffffff;
+    border: 1px solid #e4e9e4;
+    transition: transform 0.2s ease,
+                box-shadow 0.2s ease,
+                border-color 0.2s ease;
+}
+
+.ge-category-card:hover {
+    transform: translateY(-4px);
+    border-color: #9bbba6;
+    box-shadow: 0 12px 30px rgba(20,62,49,0.09);
+}
+
+.ge-category-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    background: #edf5ee;
+    color: #174c3a;
+    font-size: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ge-property-card {
+    transition: transform 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.ge-property-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 35px rgba(20,62,49,0.10);
+}
+
+.ge-property-image {
+    height: 225px;
+    object-fit: cover;
+    background: #edf2ee;
+}
+
+.ge-cta {
+    background: #edf4ed;
+    border: 1px solid #dce8df;
+}
+
+@media (max-width: 991.98px) {
+    .ge-hero-art {
+        min-height: 220px;
+    }
+
+    .ge-art-symbol {
+        width: 110px;
+        height: 110px;
+        font-size: 2.5rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .ge-category-card {
+        padding: 18px;
+    }
+
+    .ge-property-image {
+        height: 190px;
+    }
+}
