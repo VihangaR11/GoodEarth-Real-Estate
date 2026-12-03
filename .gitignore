@@ -53,3 +53,14 @@ Thumbs.db
 # Local OS files
 .DS_Store
 Thumbs.db
+
+
+# GoodEarth development backups
+/phase-d-backup/
+*.before-phase-*.css
+*.before-phase-*.blade.php
+
+# Temporary Microsoft Word files
+~$*
+~WRL*.tmp
+*.tmp
