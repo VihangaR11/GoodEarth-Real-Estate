@@ -5,6 +5,9 @@
 
 @section('content')
 
+@include('properties.partials.detail-overview')
+
+
 @php
     $galleryImages = $property->images
         ->sortBy('sort_order')
@@ -569,3 +572,5 @@ document.addEventListener('DOMContentLoaded', function () {
 @endpush
 
 @endif
+
+@include('properties.partials.detail-contact')

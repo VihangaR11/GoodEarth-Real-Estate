@@ -1,430 +1,530 @@
 @extends('layouts.app')
 
-@section('title', 'Explore Properties')
+@section('title', 'Explore Properties | GoodEarth')
 
 @section('content')
+@php
+    $categories = [
+        'land' => 'Land',
+        'house' => 'Houses',
+        'apartment' => 'Apartments',
+        'commercial' => 'Commercial',
+    ];
 
-{{-- Page Header --}}
-<div class="d-flex justify-content-between
-            align-items-end flex-wrap gap-3 mb-4">
+    $listingTypes = [
+        'sale' => 'For Sale',
+        'rent' => 'For Rent',
+    ];
 
-    <div>
-        <div class="eyebrow">GoodEarth Marketplace</div>
+    $sortOptions = [
+        'newest' => 'Newest First',
+        'price_low' => 'Price: Low to High',
+        'price_high' => 'Price: High to Low',
+    ];
 
-        <h1 class="page-title mt-2">
-            Explore Properties
-        </h1>
+    $search = request('search', '');
+    $category = request('category', '');
+    $listingType = request('listing_type', '');
+    $minPrice = request('min_price', '');
+    $maxPrice = request('max_price', '');
+    $sort = request('sort', 'newest');
 
-        <p class="muted mb-0">
-            Find your ideal property across Sri Lanka.
-        </p>
-    </div>
+    $activeFilters = array_filter([
+        'search' => $search,
+        'category' => $category,
+        'listing_type' => $listingType,
+        'min_price' => $minPrice,
+        'max_price' => $maxPrice,
+    ], fn ($value) => $value !== '' && $value !== null);
 
-    @auth
-        <a
-            href="{{ route('properties.create') }}"
-            class="btn btn-earth"
-        >
-            + Add Property
-        </a>
-    @endauth
+    $hasFilters = count($activeFilters) > 0;
 
-</div>
+    $currency = fn ($price) => 'LKR ' .
+        number_format((float) $price, 0);
+@endphp
 
-<div class="row g-4">
+<div class="ge-explore-page">
 
-    {{-- Search and Filter Sidebar --}}
-    <div class="col-lg-3">
-
-        <div class="soft-card p-4">
-
-            <div class="eyebrow mb-2">
-                Refine Results
-            </div>
-
-            <h2 class="h5 fw-bold mb-4">
-                Search & Filters
-            </h2>
-
-            <form
-                action="{{ route('properties.index') }}"
-                method="GET"
-                role="search"
-            >
-
-                {{-- Keyword Search --}}
-                <div class="mb-3">
-
-                    <label
-                        class="form-label fw-semibold"
-                        for="search"
-                    >
-                        Search
-                    </label>
-
-                    <input
-                        type="search"
-                        class="form-control"
-                        id="search"
-                        name="search"
-                        value="{{ request('search') }}"
-                        placeholder="Title or location"
-                    >
-
-                </div>
-
-                {{-- Category --}}
-                <div class="mb-3">
-
-                    <label
-                        class="form-label fw-semibold"
-                        for="category"
-                    >
-                        Property Category
-                    </label>
-
-                    <select
-                        class="form-select"
-                        id="category"
-                        name="category"
-                    >
-
-                        <option value="">
-                            All Categories
-                        </option>
-
-                        @foreach([
-                            'house' => 'Houses',
-                            'apartment' => 'Apartments',
-                            'land' => 'Land',
-                            'commercial' => 'Commercial',
-                        ] as $value => $label)
-
-                            <option
-                                value="{{ $value }}"
-                                @selected(request('category') === $value)
-                            >
-                                {{ $label }}
-                            </option>
-
-                        @endforeach
-
-                    </select>
-
-                </div>
-
-                {{-- Listing Type --}}
-                <div class="mb-3">
-
-                    <label
-                        class="form-label fw-semibold"
-                        for="listing_type"
-                    >
-                        Listing Type
-                    </label>
-
-                    <select
-                        class="form-select"
-                        id="listing_type"
-                        name="listing_type"
-                    >
-                        <option value="">Sale or Rent</option>
-
-                        <option
-                            value="sale"
-                            @selected(request('listing_type') === 'sale')
-                        >
-                            For Sale
-                        </option>
-
-                        <option
-                            value="rent"
-                            @selected(request('listing_type') === 'rent')
-                        >
-                            For Rent
-                        </option>
-                    </select>
-
-                </div>
-
-                {{-- Price Range --}}
-                <div class="mb-3">
-
-                    <label
-                        class="form-label fw-semibold"
-                        for="min_price"
-                    >
-                        Minimum Price (LKR)
-                    </label>
-
-                    <input
-                        type="number"
-                        class="form-control"
-                        id="min_price"
-                        name="min_price"
-                        min="0"
-                        step="0.01"
-                        value="{{ request('min_price') }}"
-                        placeholder="Minimum"
-                    >
-
-                </div>
-
-                <div class="mb-3">
-
-                    <label
-                        class="form-label fw-semibold"
-                        for="max_price"
-                    >
-                        Maximum Price (LKR)
-                    </label>
-
-                    <input
-                        type="number"
-                        class="form-control"
-                        id="max_price"
-                        name="max_price"
-                        min="0"
-                        step="0.01"
-                        value="{{ request('max_price') }}"
-                        placeholder="Maximum"
-                    >
-
-                </div>
-
-                {{-- Sorting --}}
-                <div class="mb-4">
-
-                    <label
-                        class="form-label fw-semibold"
-                        for="sort"
-                    >
-                        Sort Results
-                    </label>
-
-                    <select
-                        class="form-select"
-                        id="sort"
-                        name="sort"
-                    >
-
-                        <option
-                            value="newest"
-                            @selected(request('sort', 'newest') === 'newest')
-                        >
-                            Newest First
-                        </option>
-
-                        <option
-                            value="price_low"
-                            @selected(request('sort') === 'price_low')
-                        >
-                            Lowest Price
-                        </option>
-
-                        <option
-                            value="price_high"
-                            @selected(request('sort') === 'price_high')
-                        >
-                            Highest Price
-                        </option>
-
-                    </select>
-
-                </div>
-
-                <div class="d-grid gap-2">
-
-                    <button
-                        type="submit"
-                        class="btn btn-earth"
-                    >
-                        Apply Filters
-                    </button>
-
-                    <a
-                        href="{{ route('properties.index') }}"
-                        class="btn btn-outline-secondary"
-                    >
-                        Clear Filters
-                    </a>
-
-                </div>
-
-            </form>
-
-        </div>
-
-    </div>
-
-    {{-- Property Results --}}
-    <div class="col-lg-9">
-
-        <div class="d-flex justify-content-between
-                    align-items-center flex-wrap gap-2 mb-3">
-
-            <div>
-
-                <h2 class="h5 fw-bold mb-1">
-                    Available Properties
-                </h2>
-
-                <p class="muted small mb-0">
-                    {{ $properties->total() }}
-                    {{ $properties->total() === 1
-                        ? 'property found'
-                        : 'properties found' }}
-                </p>
-
-            </div>
-
-            <span class="small muted">
-                Showing {{ $properties->firstItem() ?? 0 }}
-                -
-                {{ $properties->lastItem() ?? 0 }}
-                of {{ $properties->total() }}
+    {{-- INTRODUCTION --}}
+    <section class="ge-explore-heading">
+        <div>
+            <span class="ge-explore-eyebrow">
+                THE GOODEARTH COLLECTION
             </span>
 
+            <h1>Find a place to <em>call yours.</em></h1>
+
+            <p>
+                Explore houses, apartments, land and commercial
+                properties. Discover your next opportunity
+                with GoodEarth.
+            </p>
         </div>
 
-        <div class="row g-4">
+        @auth
+            <a href="{{ route('properties.create') }}"
+               class="btn ge-explore-add-btn">
+                <span aria-hidden="true">+</span>
+                List a Property
+            </a>
+        @endauth
+    </section>
 
-            @forelse($properties as $property)
+    {{-- SEARCH BAR --}}
+    <section class="ge-explore-search-shell">
+        <form method="GET"
+              action="{{ route('properties.index') }}"
+              class="ge-explore-search-form">
 
-                <div class="col-md-6 col-xl-4">
+            <label for="geSearch"
+                   class="visually-hidden">
+                Search properties
+            </label>
 
-                    <div class="soft-card ge-property-card
-                                h-100 overflow-hidden">
+            <span class="ge-explore-search-symbol"
+                  aria-hidden="true">
+                &#9906;
+            </span>
 
-                        <a
-                            href="{{ route('properties.show', $property) }}"
-                            class="text-decoration-none"
-                        >
+            <input
+                id="geSearch"
+                type="search"
+                name="search"
+                class="form-control ge-explore-search-input"
+                value="{{ $search }}"
+                placeholder="Search by title, city or location..."
+            >
 
-                            <div class="position-relative">
+            {{-- Preserve the other filters on search --}}
+            @foreach ([
+                'category' => $category,
+                'listing_type' => $listingType,
+                'min_price' => $minPrice,
+                'max_price' => $maxPrice,
+                'sort' => $sort,
+            ] as $key => $value)
+                @if ($value !== '')
+                    <input type="hidden"
+                           name="{{ $key }}"
+                           value="{{ $value }}">
+                @endif
+            @endforeach
 
-                                @if($property->property_image)
+            <button type="submit"
+                    class="btn ge-explore-search-btn">
+                Search Properties
+            </button>
+        </form>
+    </section>
 
-                                    <img
-                                        src="{{ asset('storage/' . $property->property_image) }}"
-                                        alt="{{ $property->title }}"
-                                        class="ge-property-image w-100"
-                                        loading="lazy"
-                                    >
+    <div class="ge-explore-layout">
 
-                                @else
+        {{-- FILTER SIDEBAR --}}
+        <aside class="ge-explore-sidebar">
 
-                                    <div
-                                        class="ge-property-image d-flex
-                                               align-items-center
-                                               justify-content-center muted"
-                                    >
-                                        No Image Available
-                                    </div>
-
-                                @endif
-
-                                <span class="badge bg-success
-                                             position-absolute
-                                             top-0 start-0 m-3">
-                                    {{ $property->listing_type === 'rent'
-                                        ? 'For Rent'
-                                        : 'For Sale' }}
-                                </span>
-
-                            </div>
-
-                        </a>
-
-                        <div class="p-3 p-xl-4">
-
-                            <div class="eyebrow mb-2">
-                                {{ ucfirst($property->category) }}
-                            </div>
-
-                            <h3 class="h6 fw-bold mb-2">
-
-                                <a
-                                    href="{{ route('properties.show', $property) }}"
-                                    class="text-dark text-decoration-none"
-                                >
-                                    {{ $property->title }}
-                                </a>
-
-                            </h3>
-
-                            <p class="muted small mb-3">
-                                {{ $property->location }}
-                            </p>
-
-                            <div class="price-head mb-3">
-                                LKR {{ number_format($property->price, 2) }}
-                            </div>
-
-                            <div class="d-flex justify-content-between
-                                        align-items-center gap-2">
-
-                                <span class="muted small">
-                                    {{ $property->user->name }}
-                                </span>
-
-                                <a
-                                    href="{{ route('properties.show', $property) }}"
-                                    class="btn btn-outline-earth btn-sm"
-                                >
-                                    View
-                                </a>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            @empty
-
-                <div class="col-12">
-
-                    <div class="soft-card p-5 text-center">
-
-                        <h3 class="h5 fw-bold">
-                            No Matching Properties
-                        </h3>
-
-                        <p class="muted">
-                            No advertisements match your current
-                            search criteria. Try changing the
-                            category or price range.
-                        </p>
-
-                        <a
-                            href="{{ route('properties.index') }}"
-                            class="btn btn-earth"
-                        >
-                            View All Properties
-                        </a>
-
-                    </div>
-
-                </div>
-
-            @endforelse
-
-        </div>
-
-        {{-- Pagination --}}
-        @if($properties->hasPages())
-
-            <div class="mt-4 d-flex justify-content-center">
-                {{ $properties->links() }}
+            <div class="ge-explore-mobile-filter-toggle">
+                <button
+                    class="btn ge-explore-filter-toggle"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#geExploreFilters"
+                    aria-expanded="false"
+                    aria-controls="geExploreFilters">
+                    Filters &amp; Preferences
+                    @if ($hasFilters)
+                        <span class="ge-filter-count">
+                            {{ count($activeFilters) }}
+                        </span>
+                    @endif
+                </button>
             </div>
 
-        @endif
+            <div class="collapse ge-explore-filters"
+                 id="geExploreFilters">
 
+                <div class="ge-explore-filter-card">
+
+                    <div class="ge-explore-filter-header">
+                        <div>
+                            <span class="ge-explore-filter-kicker">
+                                REFINE YOUR SEARCH
+                            </span>
+                            <h2>Filters</h2>
+                        </div>
+
+                        <a href="{{ route('properties.index') }}"
+                           class="ge-explore-clear">
+                            Clear all
+                        </a>
+                    </div>
+
+                    <form method="GET"
+                          action="{{ route('properties.index') }}">
+
+                        <input type="hidden"
+                               name="search"
+                               value="{{ $search }}">
+
+                        <input type="hidden"
+                               name="sort"
+                               value="{{ $sort }}">
+
+                        {{-- PROPERTY CATEGORY --}}
+                        <div class="ge-explore-filter-group">
+                            <label for="geCategory"
+                                   class="form-label">
+                                Property Category
+                            </label>
+
+                            <select name="category"
+                                    id="geCategory"
+                                    class="form-select">
+                                <option value="">
+                                    All Categories
+                                </option>
+
+                                @foreach ($categories as $value => $label)
+                                    <option
+                                        value="{{ $value }}"
+                                        @selected($category === $value)>
+                                        {{ $label }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        {{-- LISTING TYPE --}}
+                        <div class="ge-explore-filter-group">
+                            <label for="geListingType"
+                                   class="form-label">
+                                Listing Type
+                            </label>
+
+                            <select name="listing_type"
+                                    id="geListingType"
+                                    class="form-select">
+                                <option value="">
+                                    Sale &amp; Rent
+                                </option>
+
+                                @foreach ($listingTypes as $value => $label)
+                                    <option
+                                        value="{{ $value }}"
+                                        @selected($listingType === $value)>
+                                        {{ $label }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        {{-- PRICE RANGE --}}
+                        <div class="ge-explore-filter-group">
+                            <label class="form-label">
+                                Price Range (LKR)
+                            </label>
+
+                            <div class="ge-explore-price-fields">
+                                <div>
+                                    <label for="geMinPrice"
+                                           class="ge-explore-small-label">
+                                        Minimum
+                                    </label>
+
+                                    <input
+                                        id="geMinPrice"
+                                        type="number"
+                                        name="min_price"
+                                        min="0"
+                                        step="1"
+                                        value="{{ $minPrice }}"
+                                        placeholder="Min price"
+                                        class="form-control"
+                                    >
+                                </div>
+
+                                <div>
+                                    <label for="geMaxPrice"
+                                           class="ge-explore-small-label">
+                                        Maximum
+                                    </label>
+
+                                    <input
+                                        id="geMaxPrice"
+                                        type="number"
+                                        name="max_price"
+                                        min="0"
+                                        step="1"
+                                        value="{{ $maxPrice }}"
+                                        placeholder="Max price"
+                                        class="form-control"
+                                    >
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit"
+                                class="btn ge-explore-apply-btn w-100">
+                            Apply Filters
+                        </button>
+                    </form>
+
+                    <div class="ge-explore-filter-footnote">
+                        Discover properties that match your
+                        needs and budget.
+                    </div>
+
+                </div>
+            </div>
+        </aside>
+
+        {{-- PROPERTY RESULTS --}}
+        <div class="ge-explore-results">
+
+            {{-- RESULTS TOOLBAR --}}
+            <div class="ge-explore-toolbar">
+                <div>
+                    <span class="ge-explore-results-kicker">
+                        AVAILABLE PROPERTIES
+                    </span>
+
+                    <h2>
+                        Explore Listings
+                        <span class="ge-explore-result-count">
+                            {{ $properties->total() }}
+                        </span>
+                    </h2>
+
+                    <p>
+                        {{ $properties->total() }}
+                        {{ \Illuminate\Support\Str::plural(
+                            'property',
+                            $properties->total()
+                        ) }}
+                        found
+                    </p>
+                </div>
+
+                <form method="GET"
+                      action="{{ route('properties.index') }}"
+                      class="ge-explore-sort-form">
+
+                    @foreach ([
+                        'search' => $search,
+                        'category' => $category,
+                        'listing_type' => $listingType,
+                        'min_price' => $minPrice,
+                        'max_price' => $maxPrice,
+                    ] as $key => $value)
+                        @if ($value !== '')
+                            <input type="hidden"
+                                   name="{{ $key }}"
+                                   value="{{ $value }}">
+                        @endif
+                    @endforeach
+
+                    <label for="geSort">
+                        Sort by
+                    </label>
+
+                    <select
+                        name="sort"
+                        id="geSort"
+                        class="form-select"
+                        onchange="this.form.submit()">
+
+                        @foreach ($sortOptions as $value => $label)
+                            <option value="{{ $value }}"
+                                    @selected($sort === $value)>
+                                {{ $label }}
+                            </option>
+                        @endforeach
+                    </select>
+
+                    <noscript>
+                        <button type="submit"
+                                class="btn btn-outline-secondary btn-sm">
+                            Sort
+                        </button>
+                    </noscript>
+                </form>
+            </div>
+
+            {{-- ACTIVE FILTERS --}}
+            @if ($hasFilters)
+                <div class="ge-explore-active-filters">
+                    <span class="ge-explore-active-label">
+                        Active filters:
+                    </span>
+
+                    @foreach ($activeFilters as $key => $value)
+                        @php
+                            $filterLabel = match ($key) {
+                                'search' => 'Search: ' . $value,
+                                'category' => $categories[$value] ?? ucfirst($value),
+                                'listing_type' => $listingTypes[$value] ?? ucfirst($value),
+                                'min_price' => 'Min: ' . $currency($value),
+                                'max_price' => 'Max: ' . $currency($value),
+                                default => $value,
+                            };
+
+                            $removeUrl = route(
+                                'properties.index',
+                                array_filter(
+                                    array_merge(
+                                        request()->except(['page', $key]),
+                                        []
+                                    ),
+                                    fn ($v) => $v !== '' && $v !== null
+                                )
+                            );
+                        @endphp
+
+                        <a href="{{ $removeUrl }}"
+                           class="ge-explore-filter-chip">
+                            {{ $filterLabel }}
+                            <span aria-hidden="true">&times;</span>
+                            <span class="visually-hidden">
+                                Remove filter
+                            </span>
+                        </a>
+                    @endforeach
+
+                    <a href="{{ route('properties.index') }}"
+                       class="ge-explore-reset-link">
+                        Reset
+                    </a>
+                </div>
+            @endif
+
+            {{-- PROPERTY GRID --}}
+            @if ($properties->count() > 0)
+
+                <div class="ge-explore-property-grid">
+
+                    @foreach ($properties as $property)
+                        <article class="ge-explore-property-card">
+
+                            <div class="ge-explore-property-media">
+
+                                <a href="{{ route('properties.show', $property) }}"
+                                   aria-label="View {{ $property->title }}">
+
+                                    @if ($property->property_image)
+                                        <img
+                                            src="{{ asset('storage/' . $property->property_image) }}"
+                                            alt="Photograph of{{ $property->title }}"
+                                            loading="lazy"
+                                            decoding="async"
+                                            width="640"
+                                            height="430"
+                                        >
+                                    @else
+                                        <div class="ge-explore-image-placeholder">
+                                            <span aria-hidden="true">
+                                                &#8962;
+                                            </span>
+                                            <small>GoodEarth Property</small>
+                                        </div>
+                                    @endif
+                                </a>
+
+                                <div class="ge-explore-card-badges">
+                                    <span class="ge-explore-type-badge">
+                                        {{ ($property->listing_type ?? 'sale') === 'rent'
+                                            ? 'For Rent'
+                                            : 'For Sale' }}
+                                    </span>
+
+                                    @if ($property->category)
+                                        <span class="ge-explore-category-badge">
+                                            {{ ucfirst($property->category) }}
+                                        </span>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <div class="ge-explore-property-content">
+
+                                <div class="ge-explore-property-location">
+                                    <span aria-hidden="true">&#9679;</span>
+                                    {{ $property->location }}
+                                </div>
+
+                                <h3>
+                                    <a href="{{ route('properties.show', $property) }}">
+                                        {{ $property->title }}
+                                    </a>
+                                </h3>
+
+                                <p class="ge-explore-property-description">
+                                    {{ \Illuminate\Support\Str::limit(
+                                        strip_tags($property->description ?? ''),
+                                        92
+                                    ) }}
+                                </p>
+
+                                <div class="ge-explore-property-price">
+                                    {{ $currency($property->price) }}
+
+                                    @if (($property->listing_type ?? 'sale') === 'rent')
+                                        <span> / rental</span>
+                                    @endif
+                                </div>
+
+                                <div class="ge-explore-property-footer">
+
+                                    <span class="ge-explore-property-owner">
+                                        Listed by
+                                        <strong>
+                                            {{ $property->user?->name ?? 'GoodEarth User' }}
+                                        </strong>
+                                    </span>
+
+                                    <a href="{{ route('properties.show', $property) }}"
+                                       class="ge-explore-view-link">
+                                        View Details
+                                        <span aria-hidden="true">&rarr;</span>
+                                    </a>
+
+                                </div>
+                            </div>
+
+                        </article>
+                    @endforeach
+
+                </div>
+
+                {{-- PAGINATION --}}
+                @if ($properties->hasPages())
+                    <div class="ge-explore-pagination">
+                        {{ $properties->withQueryString()->links() }}
+                    </div>
+                @endif
+
+            @else
+
+                {{-- EMPTY STATE --}}
+                <div class="ge-explore-empty">
+                    <div class="ge-explore-empty-icon"
+                         aria-hidden="true">
+                        &#8962;
+                    </div>
+
+                    <h3>No matching properties found</h3>
+
+                    <p>
+                        Try adjusting your search or removing
+                        some filters to discover more listings.
+                    </p>
+
+                    <a href="{{ route('properties.index') }}"
+                       class="btn ge-explore-apply-btn">
+                        View All Properties
+                    </a>
+                </div>
+
+            @endif
+        </div>
     </div>
-
 </div>
-
 @endsection

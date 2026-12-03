@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en" data-bs-theme="light">
 
@@ -69,7 +68,7 @@
 
     {{-- Theme CSS - Must load after existing CSS --}}
     <link
-        href="{{ asset('css/goodearth-theme.css') }}?v=4"
+        href="{{ asset('css/goodearth-theme.css') }}?v=9"
         rel="stylesheet"
     >
 
@@ -444,6 +443,11 @@
 
 <body>
 
+<a href="#main-content" class="ge-skip-link">
+    Skip to main content
+</a>
+
+
     {{-- ==========================================
          ACCESSIBILITY
          ========================================== --}}
@@ -739,6 +743,7 @@
     <main
         class="container ge-main-content py-4 py-md-5"
         id="main-content"
+        tabindex="-1"
     >
 
         {{-- Success Message --}}
@@ -984,6 +989,13 @@
 
     {{-- Page-specific scripts (property gallery, etc.) --}}
     @stack('scripts')
+
+
+<script
+    src="{{ asset('js/goodearth-form-enhancements.js') }}?v=1"
+    defer>
+</script>
+
 
 </body>
 </html>

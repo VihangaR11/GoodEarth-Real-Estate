@@ -50,11 +50,13 @@
 
     <img
         src="{{ asset('images/home/hero-house.webp') }}"
-        alt=""
+        alt="Modern residential property featured by GoodEarth"
         class="ge-hero-photo"
         width="1600"
         height="1000"
+        loading="eager"
         fetchpriority="high"
+        decoding="async"
     >
 
     <div class="ge-hero-gradient"></div>
